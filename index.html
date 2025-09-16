@@ -1,0 +1,627 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Сайт кутты — приколдесы</title>
+  <style>
+    :root{--bg:#0b0f1a;--card:#0f1724;--accent:#8b5cf6;--muted:#9aa4b2;--glass: rgba(255,255,255,0.03)}
+    *{box-sizing:border-box}
+    html,body{height:100%;}
+    body{margin:0;min-height:100vh;background:linear-gradient(180deg,#071022 0%, #0b1020 100%);color:#fff;font-family:Inter, Roboto, Arial, sans-serif;overflow:hidden}
+
+    /* 3D background */
+    .bg-3d{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0;transform-style:preserve-3d;}
+    .bg-3d .blob{
+      position:absolute;border-radius:50%;filter:blur(60px);opacity:0.9;transform:translate3d(0,0,0);
+      mix-blend-mode:screen;will-change:transform,opacity;
+    }
+    .bg-3d .b1{width:800px;height:800px;left:-10%;top:-20%;background:radial-gradient(circle at 30% 30%, rgba(139,92,246,0.35), rgba(99,102,241,0.12) 40%, transparent 60%)}
+    .bg-3d .b2{width:600px;height:600px;right:-10%;top:10%;background:radial-gradient(circle at 60% 40%, rgba(236,72,153,0.28), rgba(139,92,246,0.06) 40%, transparent 60%)}
+    .bg-3d .b3{width:1000px;height:1000px;left:20%;bottom:-30%;background:radial-gradient(circle at 40% 60%, rgba(56,189,248,0.12), rgba(99,102,241,0.05) 40%, transparent 60%)}
+
+    /* subtle 3D tilt animation */
+    @keyframes slow-rotate{from{transform:rotateY(-4deg) rotateX(2deg)}to{transform:rotateY(4deg) rotateX(-2deg)}}
+    .bg-3d{animation:slow-rotate 40s linear infinite}
+
+    /* cursor follower */
+    .cursor-follower{position:fixed;left:0;top:0;width:28px;height:28px;border-radius:50%;pointer-events:none;transform:translate(-50%,-50%) scale(1);transition:transform 0.12s linear,opacity 0.12s;z-index:9998;mix-blend-mode:screen;display:none}
+    .cursor-follower .inner{width:100%;height:100%;border-radius:50%;background:radial-gradient(circle at 30% 30%, rgba(139,92,246,0.95), rgba(139,92,246,0.6));box-shadow:0 6px 18px rgba(99,102,241,0.25)}
+
+    .container{position:relative;z-index:2;max-width:980px;margin:32px auto;padding:20px}
+
+    /* header */
+    .creator{font-size:14px;color:var(--muted);text-align:center;margin-bottom:6px}
+    h1{margin:4px 0 20px;text-align:center;font-size:34px}
+
+    /* main buttons */
+    .menu{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+
+    /* Видимые белые кнопки (основной стиль для интерактивных кнопок) */
+    .btn{
+      background:#ffffff;
+      color:#0b0f1a;
+      border:1px solid rgba(0,0,0,0.08);
+      padding:12px 18px;
+      border-radius:10px;
+      cursor:pointer;
+      min-width:160px;
+      text-align:center;
+      font-weight:600;
+      box-shadow:0 6px 14px rgba(11,15,26,0.35);
+      transition:transform .15s,box-shadow .15s,opacity .12s;
+    }
+    .btn:hover{transform:translateY(-3px);box-shadow:0 10px 26px rgba(11,15,26,0.45)}
+    .btn:disabled{opacity:0.6;cursor:default;transform:none}
+
+    /* accent buttons (если нужно выделить) */
+    .btn-accent{background:linear-gradient(180deg, rgba(139,92,246,0.12), rgba(99,102,241,0.06));border:1px solid rgba(139,92,246,0.18);color:#fff}
+
+    .soon{background:transparent;color:var(--muted);border:1px dashed rgba(255,255,255,0.04)}
+
+    /* pages */
+    .page{display:none}
+    .page.active{display:block}
+
+    /* exit button top-left — теперь выглядит как белая кнопка */
+    .exit{position:fixed;left:16px;top:16px;background:#ffffff;color:#0b0f1a;padding:8px 12px;border-radius:8px;border:1px solid rgba(0,0,0,0.08);cursor:pointer;font-weight:700;box-shadow:0 6px 14px rgba(11,15,26,0.35);z-index:3}
+    .exit:hover{transform:translateY(-3px)}
+
+    /* stream page layout */
+    .stream-wrap{display:flex;flex-direction:column;align-items:center;gap:12px}
+    .links-row{display:flex;gap:10px}
+    a.link-btn{display:inline-block;padding:10px 16px;border-radius:10px;background:var(--card);color:#fff;text-decoration:none}
+
+    /* giveaway */
+    .draw-area{display:flex;flex-direction:column;align-items:center;gap:14px;margin-top:20px}
+    .draw-card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));padding:16px;border-radius:12px;min-width:320px;box-shadow:0 6px 18px rgba(0,0,0,0.4)}
+    .draw-stars{font-weight:700;font-size:20px;margin-top:6px}
+    .winners{margin-top:18px;background:rgba(255,255,255,0.02);padding:12px;border-radius:8px;max-width:640px}
+
+    /* chat */
+    .chat-wrap{margin-top:20px;display:flex;flex-direction:column;gap:12px;align-items:center}
+    .chat-window{width:100%;max-width:720px;height:340px;background:rgba(255,255,255,0.03);border-radius:12px;padding:12px;overflow:auto;border:1px solid rgba(255,255,255,0.03)}
+    .msg{padding:8px 12px;border-radius:12px;margin-bottom:8px;max-width:80%;word-break:break-word}
+    .msg.bot{background:rgba(255,255,255,0.04);color:#fff;align-self:flex-start}
+    .msg.user{background:#fff;color:#0b0f1a;align-self:flex-end}
+    .chat-controls{display:flex;gap:8px;max-width:720px;width:100%}
+    .chat-controls input{flex:1;padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,0.06);background:transparent;color:#fff}
+    .chat-controls button{padding:10px 14px;border-radius:10px}
+
+    /* secret */
+    .secret-center{display:flex;flex-direction:column;align-items:center;gap:12px;margin-top:20px}
+    .timer{font-size:18px;color:var(--muted)}
+    .overlay-img{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);max-width:80%;max-height:80%;display:none;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,0.6);z-index:9999}
+
+    /* toast */
+    .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:rgba(0,0,0,0.8);color:#fff;padding:10px 14px;border-radius:8px;display:none;z-index:10000}
+
+    footer{margin-top:36px;text-align:center;color:var(--muted);font-size:13px;position:relative;z-index:2}
+
+    /* responsive tweaks */
+    @media(max-width:560px){
+      h1{font-size:24px}
+      .btn{min-width:120px;padding:10px 12px}
+      .bg-3d .b1,.bg-3d .b2,.bg-3d .b3{filter:blur(48px)}
+      .chat-window{height:260px}
+    }
+  </style>
+</head>
+<body>
+  <!-- 3D background with colored blurred blobs -->
+  <div class="bg-3d" id="bg3d">
+    <div class="blob b1" data-depth="0.12"></div>
+    <div class="blob b2" data-depth="0.22"></div>
+    <div class="blob b3" data-depth="0.06"></div>
+  </div>
+
+  <div class="container">
+    <div class="creator">Тг создателя <a href="https://t.me/podcastyro" target="_blank" style="color:#fff;text-decoration:none">@podcastyro</a></div>
+    <h1>Сайт кутты</h1>
+
+    <!-- MAIN PAGE -->
+    <section id="page-main" class="page active">
+      <div class="menu">
+        <div class="btn btn-accent" data-go="stream">Стрим</div>
+        <div class="btn btn-accent" data-go="giveaway">Розыгрыш</div>
+        <div class="btn btn-accent" data-go="secret">Главный секрет</div>
+        <div class="btn btn-accent" data-go="chat">Чат</div>
+        <div class="btn soon">Скоро будет игра</div>
+      </div>
+    </section>
+
+    <!-- STREAM PAGE -->
+    <section id="page-stream" class="page">
+      <button class="exit" data-go="main">Выход</button>
+      <div style="text-align:center;margin-top:46px">
+        <div class="stream-wrap">
+          <a class="link-btn" id="twitch-link" href="https://www.twitch.tv/kuttaqq" target="_blank">Твич</a>
+
+          <button id="get-nft" class="btn" style="min-width:220px">Получить NFT</button>
+
+          <div class="links-row">
+            <a class="link-btn" href="https://t.me/rollsgame_bot/app?startapp=ref_LlCZACPltO" target="_blank">Rolls</a>
+            <a class="link-btn" href="https://t.me/myballs/app?startapp=ref_mrn5i40h4fl" target="_blank">Balls</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- GIVEAWAY PAGE -->
+    <section id="page-giveaway" class="page">
+      <button class="exit" data-go="main">Выход</button>
+      <div style="margin-top:46px;text-align:center">
+        <h2>Розыгрыш кутты</h2>
+        <div class="draw-area" id="draw-area">
+          <div class="draw-card" id="draw-placeholder">Ожидание следующего розыгрыша...</div>
+        </div>
+
+        <div class="winners" id="winners">
+          <strong>Где вы выиграли:</strong>
+          <ul id="winners-list" style="padding-left:18px;margin:8px 0 0"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- CHAT PAGE -->
+    <section id="page-chat" class="page">
+      <button class="exit" data-go="main">Выход</button>
+      <div style="text-align:center;margin-top:28px">
+        <h2>Чат кутты</h2>
+        <div class="chat-wrap">
+          <div id="chat-window" class="chat-window"></div>
+          <div class="chat-controls">
+            <input id="chat-input" placeholder="Напиши сообщение..." autocomplete="off">
+            <button id="chat-send" class="btn">Отправить</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECRET PAGE -->
+    <section id="page-secret" class="page">
+      <button class="exit" data-go="main">Выход</button>
+      <div style="margin-top:46px;text-align:center">
+        <h2>Главный секрет</h2>
+        <div class="secret-center">
+          <button id="secret-play" class="btn">Включить музыку (sekret)</button>
+          <div class="timer" id="secret-timer">Таймер: --:--</div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- overlay image that will show after 1 minute on secret page -->
+  <img id="pidoliz-img" class="overlay-img" src="images/pidoliz.png" alt="pidoliz">
+
+  <!-- cursor follower element -->
+  <div id="cursor-follower" class="cursor-follower"><div class="inner"></div></div>
+
+  <!-- toast -->
+  <div id="toast" class="toast"></div>
+
+  <!-- audio elements (файлы положи в sounds/Ku.mp3 и sounds/sekret.mp3) -->
+  <audio id="audio-ku" src="sounds/Ku.mp3" preload="auto"></audio>
+  <audio id="audio-sekret" src="sounds/sekret.mp3" preload="auto"></audio>
+
+  <script>
+    // Навигация между "страницами"
+    const pages = document.querySelectorAll('.page');
+    function showPage(id){
+      pages.forEach(p=>p.classList.remove('active'));
+      const el = document.getElementById('page-'+id);
+      if(el) el.classList.add('active');
+    }
+
+    // main -> others
+    document.querySelectorAll('[data-go]').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        const go = btn.getAttribute('data-go');
+        showPage(go);
+      });
+    });
+
+    // small toast helper
+    function showToast(text, ms=2500){
+      const t = document.getElementById('toast');
+      t.textContent = text;
+      t.style.display = 'block';
+      t.style.opacity = '1';
+      setTimeout(()=>{ t.style.opacity = '0'; setTimeout(()=>t.style.display = 'none', 300); }, ms);
+    }
+
+    // STREAM PAGE logic (improved play handling)
+    const audioKu = document.getElementById('audio-ku');
+    document.getElementById('get-nft').addEventListener('click', async ()=>{
+      try{
+        if(audioKu){
+          audioKu.muted = false;
+          audioKu.volume = 1;
+          audioKu.currentTime = 0;
+          await audioKu.play();
+          showToast('Звук проигран');
+        } else {
+          // fallback: create new audio and play
+          const fb = new Audio('sounds/Ku.mp3');
+          await fb.play();
+          showToast('Звук проигран');
+        }
+      } catch(err){
+        console.log('Воспроизведение звука заблокировано или файл не найден', err);
+        // try a fallback play attempt
+        try{ const fallback = new Audio('sounds/Ku.mp3'); fallback.play(); showToast('Попытка воспроизвести (fallback)'); }catch(e){
+          showToast('Не удалось воспроизвести звук. Проверь файл sounds/Ku.mp3 и разрешения в браузере.');
+        }
+      }
+    });
+
+    // GIVEAWAY PAGE logic (unchanged)
+    const drawArea = document.getElementById('draw-area');
+    const winnersList = document.getElementById('winners-list');
+    let drawInterval = null;
+    let activeDraw = null; // {id, stars, timeoutId, participated}
+    let drawIdCounter = 1;
+
+    function startDraws(){
+      stopDraws();
+      createDraw();
+      drawInterval = setInterval(createDraw, 3000);
+    }
+    function stopDraws(){
+      if(drawInterval) clearInterval(drawInterval);
+      drawInterval = null;
+      clearActiveDraw();
+    }
+    function clearActiveDraw(){
+      if(activeDraw && activeDraw.timeoutId) clearTimeout(activeDraw.timeoutId);
+      activeDraw = null;
+    }
+
+    function createDraw(){
+      clearActiveDraw();
+      const id = drawIdCounter++;
+      const stars = Math.floor(Math.random() * 1000000) + 1; // 1..1e6
+
+      // build card
+      const card = document.createElement('div');
+      card.className = 'draw-card';
+      card.id = 'draw-'+id;
+      card.innerHTML = `
+        <div><strong>Новый розыгрыш</strong></div>
+        <div class=\"draw-stars\">на <span class=\"stars\">${stars.toLocaleString('ru-RU')}</span> звёзд</div>
+        <div style=\"margin-top:10px\"><button class=\"btn\" id=\"part-${id}\">Учавствовать</button></div>
+      `;
+
+      // replace placeholder
+      drawArea.innerHTML = '';
+      drawArea.appendChild(card);
+
+      // participation state
+      let participated = false;
+
+      const partBtn = document.getElementById('part-'+id);
+      if(partBtn){
+        partBtn.addEventListener('click', ()=>{
+          participated = true;
+          partBtn.textContent = 'Участвуете...';
+          partBtn.disabled = true;
+        });
+      }
+
+      // after 3s evaluate
+      const timeoutId = setTimeout(()=>{
+        // remove card
+        if(drawArea.contains(card)) drawArea.removeChild(card);
+
+        if(participated){
+          // chance decreases with number of stars
+          const winProb = Math.min(0.5, 1000 / stars);
+          const roll = Math.random();
+          if(roll < winProb){
+            // win
+            const li = document.createElement('li');
+            li.textContent = `Вы выиграли в розыгрыше на ${stars.toLocaleString('ru-RU')} звёзд`;
+            winnersList.prepend(li);
+            // also briefly show a notification card
+            const winCard = document.createElement('div');
+            winCard.className = 'draw-card';
+            winCard.innerHTML = `<strong>Поздравляем!</strong><div>Вы выиграли ${stars.toLocaleString('ru-RU')} ⭐</div>`;
+            drawArea.appendChild(winCard);
+            setTimeout(()=>{ if(drawArea.contains(winCard)) drawArea.removeChild(winCard); }, 3000);
+          } else {
+            // lost - optional small feedback
+            const loseCard = document.createElement('div');
+            loseCard.className = 'draw-card';
+            loseCard.innerHTML = `<div>Вы не выиграли в этом розыгрыше (шанс ${(winProb*100).toFixed(6)}%)</div>`;
+            drawArea.appendChild(loseCard);
+            setTimeout(()=>{ if(drawArea.contains(loseCard)) drawArea.removeChild(loseCard); }, 2000);
+          }
+        }
+
+      }, 3000);
+
+      activeDraw = {id, stars, timeoutId};
+    }
+
+    // We'll override showPage to also manage starting/stopping draws, background visibility and stopping audio
+    window.showPage = function(id){
+      pages.forEach(p=>p.classList.remove('active'));
+      const el = document.getElementById('page-'+id);
+      if(el) el.classList.add('active');
+
+      // manage draw starts
+      if(id === 'giveaway'){
+        startDraws();
+      } else {
+        stopDraws();
+      }
+
+      // stop sekret audio when leaving secret page
+      if(id !== 'secret'){
+        const a = document.getElementById('audio-sekret');
+        if(a){ a.pause(); a.currentTime = 0; }
+        // hide any pidoliz image if visible
+        const pi = document.getElementById('pidoliz-img');
+        if(pi){ pi.style.display = 'none'; }
+      }
+
+      // show/hide background and cursor follower only on main page
+      const bg = document.getElementById('bg3d');
+      const cursor = document.getElementById('cursor-follower');
+      if(id === 'main'){
+        if(bg) bg.style.opacity = '1';
+        if(cursor) cursor.style.display = 'block';
+        enableCursorFollow();
+      } else {
+        if(bg) bg.style.opacity = '0.07';
+        if(cursor) cursor.style.display = 'none';
+        disableCursorFollow();
+      }
+
+      // manage chat start/stop
+      if(id === 'chat') startChat(); else stopChat();
+    };
+
+    // SECRET page logic
+    const audioSekret = document.getElementById('audio-sekret');
+    const secretBtn = document.getElementById('secret-play');
+    const secretTimerEl = document.getElementById('secret-timer');
+    const pidolizImg = document.getElementById('pidoliz-img');
+    let secretTimer = null;
+    let secretRemaining = 0;
+
+    secretBtn.addEventListener('click', ()=>{
+      if(secretTimer){
+        // cancel
+        clearInterval(secretTimer);
+        secretTimer = null;
+        secretRemaining = 0;
+        secretTimerEl.textContent = 'Таймер: --:--';
+        secretBtn.textContent = 'Включить музыку (sekret)';
+        if(audioSekret){ audioSekret.pause(); audioSekret.currentTime = 0; }
+        pidolizImg.style.display = 'none';
+        return;
+      }
+
+      // start music and timer
+      if(audioSekret){
+        audioSekret.currentTime = 0;
+        audioSekret.muted = false;
+        audioSekret.volume = 1;
+        audioSekret.play().catch(()=>{
+          // if play blocked, at least start timer — user may enable audio separately
+          showToast('Автовоспроизведение заблокировано. Если не слышно, кликни кнопку ещё раз.');
+        });
+      }
+      // set to 1 minute
+      secretRemaining = 60; // 60 секунд
+      secretBtn.textContent = 'Остановить (работает таймер)';
+      updateTimerDisplay();
+
+      // ensure image hidden at start
+      pidolizImg.style.display = 'none';
+
+      secretTimer = setInterval(()=>{
+        secretRemaining--;
+        updateTimerDisplay();
+        if(secretRemaining <= 0){
+          clearInterval(secretTimer);
+          secretTimer = null;
+          // stop music
+          if(audioSekret){ audioSekret.pause(); audioSekret.currentTime = 0; }
+          // show image for 5s clearly
+          try{
+            pidolizImg.src = 'images/pidoliz.png';
+            pidolizImg.style.display = 'block';
+            pidolizImg.style.opacity = '1';
+            pidolizImg.style.zIndex = '9999';
+          }catch(e){ console.log('Ошибка показа картинки', e); }
+
+          setTimeout(()=>{ pidolizImg.style.display = 'none'; }, 5000);
+          secretBtn.textContent = 'Включить музыку (sekret)';
+          secretTimerEl.textContent = 'Таймер: --:--';
+        }
+      }, 1000);
+    });
+
+    function updateTimerDisplay(){
+      const mm = String(Math.floor(secretRemaining/60)).padStart(2,'0');
+      const ss = String(secretRemaining % 60).padStart(2,'0');
+      secretTimerEl.textContent = `Таймер: ${mm}:${ss}`;
+    }
+
+    // Cursor follow logic (lightweight, with enable/disable)
+    let cursorEnabled = false;
+    let mouseX = 0, mouseY = 0;
+    let cfX = 0, cfY = 0;
+    const cursorEl = document.getElementById('cursor-follower');
+    const blobs = Array.from(document.querySelectorAll('.bg-3d .blob'));
+    let rafId = null;
+
+    function onMouseMove(e){
+      mouseX = e.clientX;
+      mouseY = e.clientY;
+      // parallax: move blobs a bit based on mouse
+      const cx = (mouseX / window.innerWidth) - 0.5;
+      const cy = (mouseY / window.innerHeight) - 0.5;
+      blobs.forEach((b,i)=>{
+        const depth = parseFloat(b.getAttribute('data-depth') || 0.08);
+        const tx = -cx * 60 * depth;
+        const ty = -cy * 40 * depth;
+        b.style.transform = `translate3d(${tx}px, ${ty}px, 0) scale(${1 - depth*0.06})`;
+      });
+    }
+
+    function animateCursor(){
+      cfX += (mouseX - cfX) * 0.18;
+      cfY += (mouseY - cfY) * 0.18;
+      if(cursorEl && cursorEl.style.display !== 'none'){
+        cursorEl.style.left = cfX + 'px';
+        cursorEl.style.top = cfY + 'px';
+        const speed = Math.hypot(mouseX - cfX, mouseY - cfY);
+        const scale = Math.min(1.8, 1 + speed/80);
+        cursorEl.style.transform = `translate(-50%,-50%) scale(${scale})`;
+      }
+      rafId = requestAnimationFrame(animateCursor);
+    }
+
+    function enableCursorFollow(){
+      if(cursorEnabled) return;
+      cursorEnabled = true;
+      if(cursorEl) cursorEl.style.display = 'block';
+      window.addEventListener('mousemove', onMouseMove);
+      if(!rafId) rafId = requestAnimationFrame(animateCursor);
+    }
+    function disableCursorFollow(){
+      if(!cursorEnabled) return;
+      cursorEnabled = false;
+      window.removeEventListener('mousemove', onMouseMove);
+      if(cursorEl) cursorEl.style.display = 'none';
+      if(rafId){ cancelAnimationFrame(rafId); rafId = null; }
+    }
+
+    // Initialize: set background faint on non-main
+    document.getElementById('bg3d').style.opacity = '0.07';
+    // enable cursor only if main by default
+    if(document.getElementById('page-main').classList.contains('active')){
+      enableCursorFollow();
+      document.getElementById('bg3d').style.opacity = '1';
+    }
+
+    // ===== CHAT logic =====
+    const chatWindow = document.getElementById('chat-window');
+    const chatInput = document.getElementById('chat-input');
+    const chatSend = document.getElementById('chat-send');
+
+    const chatPool = [
+      {text: 'Дай нфт', weight: 50},
+      {text: 'кто куб на 15', weight: 30},
+      {text: 'Киньте мне мишку', weight: 15},
+      {text: 'Выберу рандомного из реакций', weight: 4},
+      {text: 'и кутта пиздолиз', weight: 1}
+    ];
+
+    function weightedPick(arr){
+      const total = arr.reduce((s,i)=>s+(i.weight||1),0);
+      let r = Math.random()*total;
+      for(const item of arr){
+        const w = item.weight||1;
+        if(r < w) return item.text;
+        r -= w;
+      }
+      return arr[arr.length-1].text;
+    }
+
+    function appendChatMessage(text, cls='bot'){
+      if(!chatWindow) return;
+      const el = document.createElement('div');
+      el.className = 'msg ' + (cls==='user' ? 'user' : 'bot');
+      el.textContent = text;
+      chatWindow.appendChild(el);
+      // keep scroll to bottom
+      chatWindow.scrollTop = chatWindow.scrollHeight;
+    }
+
+    let chatInterval = null;
+    function startChat(){
+      if(chatInterval) return;
+      // clear window when starting (optional)
+      // chatWindow.innerHTML = '';
+      chatInterval = setInterval(()=>{
+        const t = weightedPick(chatPool);
+        appendChatMessage(t, 'bot');
+      }, 1000);
+    }
+    function stopChat(){
+      if(chatInterval) clearInterval(chatInterval);
+      chatInterval = null;
+    }
+
+    if(chatSend){
+      chatSend.addEventListener('click', ()=>{
+        const v = chatInput.value && chatInput.value.trim();
+        if(!v) return;
+        appendChatMessage(v, 'user');
+        chatInput.value = '';
+      });
+      chatInput.addEventListener('keydown', (e)=>{
+        if(e.key === 'Enter'){
+          e.preventDefault();
+          chatSend.click();
+        }
+      });
+    }
+
+    // start chat automatically if user navigated to chat on load
+    // (showPage manages starting/stopping when navigating)
+
+    // SETTINGS loader (Netlify CMS / content/site.json)
+    async function loadSettings(){
+      try{
+        const res = await fetch('/content/site.json', {cache: 'no-store'});
+        if(!res.ok) return; // no settings file found
+        const data = await res.json();
+
+        // Заголовок + подпись
+        if(data.title) document.querySelector('h1') && (document.querySelector('h1').textContent = data.title);
+        if(data.subtitle){
+          const el = document.querySelector('.creator');
+          if(el) el.innerHTML = data.subtitle;
+        }
+
+        // Buttons
+        if(Array.isArray(data.buttons)){
+          data.buttons.forEach(btnData => {
+            let btn = document.querySelector('[data-go="'+btnData.id+'"]');
+            if(!btn) btn = document.getElementById(btnData.id);
+            if(btn && btnData.label) btn.textContent = btnData.label;
+            if(btn && btnData.link){
+              if(btn.tagName && btn.tagName.toLowerCase() === 'a') btn.href = btnData.link;
+              else {
+                btn.addEventListener('click', ()=>{ if(btnData.link) window.open(btnData.link, '_blank'); });
+              }
+            }
+          });
+        }
+
+        // Twitch link
+        if(data.stream_twitch){
+          const t = document.getElementById('twitch-link');
+          if(t) t.href = data.stream_twitch;
+        }
+
+        // audio and image paths
+        if(data.nft_sound){ const a = document.getElementById('audio-ku'); if(a) a.src = data.nft_sound; }
+        if(data.secret_sound){ const s = document.getElementById('audio-sekret'); if(s) s.src = data.secret_sound; }
+        if(data.secret_image){ const pi = document.getElementById('pidoliz-img'); if(pi) pi.src = data.secret_image; }
+
+      }catch(e){ console.error('Ошибка загрузки site.json', e); }
+    }
+
+    // initial load and periodic refresh (optional)
+    loadSettings();
+    // if you want polling: setInterval(loadSettings, 10000);
+  </script>
+</body>
+</html>
